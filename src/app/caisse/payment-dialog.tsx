@@ -66,7 +66,7 @@ export function PaymentDialog({
     <Modal title="Encaissement" onClose={pending ? undefined : onClose} wide>
       <div className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <div className="rounded-xl bg-zinc-900 p-4 text-white">
+          <div className="rounded-xl bg-zinc-900 p-4 text-cream">
             <div className="text-sm text-zinc-400">Total à payer</div>
             <div className="text-4xl font-bold">{euros(total)}</div>
             <div className="mt-2 flex justify-between text-sm">

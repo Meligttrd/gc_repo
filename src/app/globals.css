@@ -1,21 +1,75 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Thème Green Care (couleurs et polices du logo).
+ * Les palettes Tailwind utilisées par l'appli sont redéfinies ici, pour que
+ * tout l'écran suive la charte sans toucher aux composants :
+ *   zinc    -> neutres teintés de vert, 900 = vert sapin du logo (#14343b)
+ *   indigo  -> couleur principale : vert sapin, menthe, et doré pour le focus
+ *   emerald -> validation : vert forêt
+ */
+@theme {
+  --color-zinc-50: #f7faf8;
+  --color-zinc-100: #eef4f0;
+  --color-zinc-200: #d9e4de;
+  --color-zinc-300: #b9cdc8;
+  --color-zinc-400: #8fa8a2;
+  --color-zinc-500: #5f7a76;
+  --color-zinc-600: #4b6662;
+  --color-zinc-700: #2f4f55;
+  --color-zinc-800: #1d4650;
+  --color-zinc-900: #14343b;
+
+  --color-indigo-50: #eafff5;
+  --color-indigo-100: #d6f0e5;
+  --color-indigo-200: #e9dcc1;
+  --color-indigo-500: #c8a46a;
+  --color-indigo-600: #14343b;
+  --color-indigo-700: #1d4650;
+  --color-indigo-800: #14343b;
+  --color-indigo-900: #14343b;
+
+  --color-emerald-50: #edf5ee;
+  --color-emerald-100: #dcebdf;
+  --color-emerald-400: #a8d5b0;
+  --color-emerald-600: #2f6b3a;
+  --color-emerald-700: #24402a;
+  --color-emerald-800: #24402a;
+
+  /* Couleurs du logo, utilisables directement : bg-teal, text-cream, border-gold… */
+  --color-teal: #14343b;
+  --color-cream: #f6f1e4;
+  --color-gold: #c8a46a;
+  --color-mint: #eafff5;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jost);
+  --font-serif: var(--font-cormorant);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background: #eef4f0;
+  color: #14343b;
+  font-family: var(--font-jost), system-ui, sans-serif;
+}
+
+/* Titres en serif, comme le logo */
+h1,
+h2,
+h3 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+/* Nom de la boutique dans l'en-tête */
+.brand {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 500;
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-cream);
 }
 
 /* Impression du ticket : seul le ticket sort, au format 80 mm. */

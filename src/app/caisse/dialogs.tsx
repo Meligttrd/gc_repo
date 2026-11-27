@@ -53,7 +53,7 @@ function DiscountInput({
             key={m}
             type="button"
             onClick={() => setMode(m)}
-            className={`px-3 font-semibold ${mode === m ? "bg-indigo-600 text-white" : "bg-white text-zinc-700"}`}
+            className={`px-3 font-semibold ${mode === m ? "bg-indigo-600 text-cream" : "bg-white text-zinc-700"}`}
           >
             {m === "eur" ? "€" : "%"}
           </button>

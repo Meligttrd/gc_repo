@@ -264,13 +264,13 @@ export function Register() {
   return (
     <main className="flex h-dvh flex-col bg-zinc-100 print:h-auto print:bg-white">
       {/* En-tête */}
-      <header className="flex items-center gap-3 bg-zinc-900 px-4 py-2 text-white print:hidden">
-        <span className="font-semibold">{data.settings.shop_name || "Caisse GC"}</span>
+      <header className="flex items-center gap-3 border-b-2 border-gold bg-teal px-4 py-2 text-cream print:hidden">
+        <span className="brand">{data.settings.shop_name || "Caisse GC"}</span>
         <AppNav />
         <span className="flex-1" />
         <button
           onClick={() => setDialog("seller")}
-          className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700"
+          className="rounded-lg border border-gold px-3 py-1.5 text-sm hover:bg-zinc-800"
         >
           Vendeur : <strong>{seller?.name ?? "—"}</strong>
         </button>
@@ -297,7 +297,7 @@ export function Register() {
           </div>
 
           <nav className="flex gap-2 overflow-x-auto px-3 pb-3">
-            <CategoryTab active={category === "all" && !search} color="#3f3f46" onClick={() => { setCategory("all"); setSearch(""); }}>
+            <CategoryTab active={category === "all" && !search} color="#14343b" onClick={() => { setCategory("all"); setSearch(""); }}>
               Tout
             </CategoryTab>
             {data.categories.map((c) => (
@@ -561,8 +561,8 @@ function CategoryTab({
   return (
     <button
       onClick={onClick}
-      className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${active ? "text-white shadow" : "bg-white text-zinc-700 hover:bg-zinc-50"}`}
-      style={active ? { backgroundColor: color } : undefined}
+      className={`shrink-0 rounded-full border-2 px-4 py-2 text-sm font-medium transition ${active ? "border-gold bg-teal text-cream shadow" : "bg-white text-zinc-700 hover:bg-zinc-50"}`}
+      style={active ? undefined : { borderColor: color }}
     >
       {children}
     </button>
@@ -596,7 +596,7 @@ function ToolButton({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-lg py-2 text-sm font-semibold transition disabled:opacity-40 ${active ? "bg-indigo-600 text-white" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"}`}
+      className={`rounded-lg py-2 text-sm font-semibold transition disabled:opacity-40 ${active ? "bg-indigo-600 text-cream" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"}`}
     >
       {children}
     </button>

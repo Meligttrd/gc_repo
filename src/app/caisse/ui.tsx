@@ -71,7 +71,7 @@ export function Button({
   className?: string;
 }) {
   const styles = {
-    primary: "bg-indigo-600 text-white hover:bg-indigo-700",
+    primary: "bg-indigo-600 text-cream hover:bg-indigo-700",
     secondary: "bg-zinc-100 text-zinc-800 hover:bg-zinc-200",
     danger: "bg-red-50 text-red-700 hover:bg-red-100",
     success: "bg-emerald-600 text-white hover:bg-emerald-700",

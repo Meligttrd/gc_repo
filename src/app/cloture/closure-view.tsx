@@ -187,7 +187,7 @@ function ReportDetails({ report }: { report: Report }) {
 
 function Stat({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`rounded-xl p-3 ${strong ? "bg-indigo-600 text-white" : "bg-zinc-50 text-zinc-900"}`}>
+    <div className={`rounded-xl p-3 ${strong ? "bg-indigo-600 text-cream" : "bg-zinc-50 text-zinc-900"}`}>
       <div className={`text-xs ${strong ? "text-indigo-100" : "text-zinc-500"}`}>{label}</div>
       <div className="text-xl font-bold tabular-nums">{value}</div>
     </div>

@@ -20,7 +20,7 @@ export function AppNav() {
           <Link
             key={href}
             href={href}
-            className={`rounded-lg px-3 py-1.5 text-sm ${active ? "bg-zinc-700 text-white" : "text-zinc-300 hover:bg-zinc-800"}`}
+            className={`px-3 py-1.5 text-sm ${active ? "text-cream shadow-[inset_0_-2px_0_var(--color-gold)]" : "text-zinc-300 hover:text-cream"}`}
           >
             {label}
           </Link>
@@ -33,8 +33,8 @@ export function AppNav() {
 /** En-tête des écrans secondaires (Tickets, Clôture). */
 export function PageHeader({ shopName }: { shopName?: string }) {
   return (
-    <header className="flex items-center gap-3 bg-zinc-900 px-4 py-2 text-white print:hidden">
-      <span className="font-semibold">{shopName || "Caisse GC"}</span>
+    <header className="flex items-center gap-3 border-b-2 border-gold bg-teal px-4 py-2 text-cream print:hidden">
+      <span className="brand">{shopName || "Caisse GC"}</span>
       <AppNav />
     </header>
   );

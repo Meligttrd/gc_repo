@@ -57,7 +57,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-2 rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+        className="mt-2 rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-cream hover:bg-indigo-700 disabled:opacity-60"
       >
         {pending ? "Connexion…" : "Se connecter"}
       </button>
