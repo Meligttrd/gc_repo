@@ -68,7 +68,16 @@ const { data: sale, error } = await supabase.rpc("create_sale", {
 
 Les ventes passent par la fonction `create_sale` : c'est la base qui recalcule les totaux, la TVA et le rendu, et qui refuse un paiement insuffisant.
 
-## Lancer l'application en local
+## Lancer la caisse sur un Mac (double-clic)
+
+1. Récupérez le projet avec **GitHub Desktop** (File → Clone Repository → `Meligttrd/gc_repo`).
+2. Dans le dossier `gc_repo`, faites **clic droit sur `lancer-caisse.command` → Ouvrir** (ensuite, un double-clic suffit).
+3. La première fois, le script installe Node.js si besoin, ouvre la page Supabase des clés API et vous demande de coller la **Publishable key** (`sb_publishable_…`). Elle est enregistrée dans `.env.local`, qui reste sur le Mac.
+4. La caisse s'ouvre sur **http://localhost:3000**. Laissez la fenêtre Terminal ouverte ; fermez-la pour arrêter la caisse.
+
+À chaque lancement, le script récupère la dernière version du code et réinstalle les dépendances si nécessaire.
+
+## Lancer l'application en local (manuellement)
 
 ```bash
 npm install
