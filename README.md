@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# gc_repo – Caisse GC
 
-## Getting Started
+Caisse enregistreuse sur mesure pour GC : application web **Next.js** (TypeScript, Tailwind) avec une base de données **Supabase**.
 
-First, run the development server:
+> ⚠️ **NF525** : en France, un commerçant assujetti à la TVA doit utiliser un logiciel de caisse **certifié**. Cette caisse en reprend les mécanismes (tickets inaltérables et chaînés, clôtures Z avec cumul perpétuel), mais elle n'est pas certifiée. Gardez votre caisse certifiée actuelle pour l'encaissement réel.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## État d'avancement
+
+- [x] Projet Next.js et connexion Supabase préparée
+- [x] **Base de données** : tables, sécurité et fonctions de caisse (`supabase/`)
+- [ ] Connexion des utilisateurs (Supabase Auth)
+- [ ] Écran de caisse
+- [ ] Tickets, avoirs, factures
+- [ ] Clôture X / Z
+- [ ] Gestion : articles, catégories, clients, coupons, vendeurs, paramètres
+- [ ] Statistiques
+
+## Base de données Supabase
+
+### Installer le schéma (une seule fois)
+
+1. Dans Supabase, ouvrez le projet **projet_gc** → **SQL Editor** → **New query**.
+2. Copiez tout le contenu de [`supabase/migrations/20261127000000_schema_caisse.sql`](supabase/migrations/20261127000000_schema_caisse.sql), collez-le, puis cliquez sur **Run**.
+3. Facultatif : faites de même avec [`supabase/seed.sql`](supabase/seed.sql) pour charger des données de démonstration (vendeur « Gérant », PIN 1234).
+4. Dans **Authentication → Users → Add user**, créez le compte qui se connectera à la caisse (email et mot de passe).
+
+Le schéma ne s'exécute qu'une fois : l'exécuter une seconde fois provoque une erreur (« already exists ») sans rien abîmer.
+
+### Ce que contient le schéma
+
+| Élément | Rôle |
+|---|---|
+| Référentiels | `categories`, `products`, `customers`, `sellers`, `payment_methods`, `coupons`, `vat_rates`, `settings` |
+| Données fiscales | `sales`, `sale_lines`, `sale_payments`, `closures`, `audit_log` : **lecture seule** depuis l'application, impossibles à modifier ou supprimer (déclencheurs), chaque ticket chaîné au précédent par une empreinte SHA-256 |
+| Sécurité | Row Level Security partout : seuls les utilisateurs connectés accèdent aux données ; codes PIN des vendeurs hachés et illisibles |
+| Fonctions (`supabase.rpc`) | `create_sale`, `refund_sale`, `get_sale`, `check_coupon`, `current_report` (X), `close_register` (Z), `verify_sales_chain`, `customer_balance`, `settle_customer_account`, `set_seller_pin`, `seller_login` |
+
+Conventions : montants en **centimes**, taux de TVA en **points de base** (`2000` = 20 %), prix saisis **TTC**.
+
+Exemple d'enregistrement d'une vente depuis l'application :
+
+```ts
+const { data: sale, error } = await supabase.rpc("create_sale", {
+  sale: {
+    lines: [{ product_id: 3, quantity: 2 }, { product_id: 8, discount: 120 }], // remise = prix : article offert
+    coupon_code: "BIENVENUE10",
+    note: "Sans sucre",
+    seller_id: 1,
+    payments: [{ payment_method_id: 1, amount: 1000 }, { payment_method_id: 2, amount: 250 }],
+  },
+});
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Tests
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`supabase/tests/caisse_test.sql` vérifie ventes, remises, coupons, paiements mixtes, compte client, avoirs, clôture Z, codes PIN et sécurité. Il s'exécute dans une transaction annulée : il ne laisse aucune donnée. Il se termine par « Tous les tests sont passés ».
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Lancer l'application en local
 
-## Learn More
+```bash
+npm install
+cp .env.example .env.local   # puis renseignez l'URL et la clé publique Supabase
+npm run dev                  # http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+L'URL et la clé publique (*publishable key*) se trouvent dans Supabase → **Project Settings → API Keys / Data API**.
