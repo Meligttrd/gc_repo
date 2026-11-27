@@ -8,8 +8,8 @@ Caisse enregistreuse sur mesure pour GC : application web **Next.js** (TypeScrip
 
 - [x] Projet Next.js et connexion Supabase préparée
 - [x] **Base de données** : tables, sécurité et fonctions de caisse (`supabase/`)
-- [ ] Connexion des utilisateurs (Supabase Auth)
-- [ ] Écran de caisse
+- [x] Connexion des utilisateurs (Supabase Auth)
+- [x] Écran de caisse : articles, recherche et code-barres, article libre, quantités, remises, coupon, client, note, choix du vendeur (PIN), paiement multiple avec rendu monnaie, ticket imprimable (80 mm)
 - [ ] Tickets, avoirs, factures
 - [ ] Clôture X / Z
 - [ ] Gestion : articles, catégories, clients, coupons, vendeurs, paramètres
@@ -54,6 +54,15 @@ const { data: sale, error } = await supabase.rpc("create_sale", {
 ### Tests
 
 `supabase/tests/caisse_test.sql` vérifie ventes, remises, coupons, paiements mixtes, compte client, avoirs, clôture Z, codes PIN et sécurité. Il s'exécute dans une transaction annulée : il ne laisse aucune donnée. Il se termine par « Tous les tests sont passés ».
+
+## Utiliser la caisse
+
+1. Ouvrez l'application : sans session, elle affiche **/login**. Connectez-vous avec le compte créé dans Supabase → Authentication → Users.
+2. Choisissez le vendeur (le « Gérant » des données de démo a le PIN **1234**).
+3. Touchez les articles (ou scannez/tapez un code-barres puis Entrée). Touchez une ligne du ticket pour changer la quantité, le prix ou la remise.
+4. **Encaisser** : saisissez le montant, choisissez le mode de paiement (plusieurs modes possibles), puis **Valider la vente**. Le ticket s'affiche avec la monnaie à rendre ; **Imprimer** sort uniquement le ticket.
+
+Les ventes passent par la fonction `create_sale` : c'est la base qui recalcule les totaux, la TVA et le rendu, et qui refuse un paiement insuffisant.
 
 ## Lancer l'application en local
 
