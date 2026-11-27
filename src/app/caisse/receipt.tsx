@@ -1,18 +1,28 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { euros, vatLabel, type Sale } from "@/lib/caisse";
 import { Button, Modal } from "./ui";
 
-/** Ticket de caisse affiché après la vente, imprimable. */
+/**
+ * Ticket de caisse imprimable. Après une vente, affiche la monnaie à rendre ;
+ * en réimpression (`duplicate`), le ticket porte la mention DUPLICATA.
+ * `actions` remplace les boutons du bas (par défaut : Imprimer / Nouvelle vente).
+ */
 export function Receipt({
   sale,
   settings,
   onClose,
+  duplicate = false,
+  actions,
 }: {
   sale: Sale;
   settings: Record<string, string>;
   onClose: () => void;
+  duplicate?: boolean;
+  actions?: ReactNode;
 }) {
+  const kind = sale.refund_of ? "Avoir" : "Ticket";
   const byVat = new Map<number, { ttc: number; ht: number }>();
   for (const l of sale.lines) {
     const v = byVat.get(l.vat_rate) ?? { ttc: 0, ht: 0 };
@@ -27,8 +37,8 @@ export function Receipt({
   const linesDiscount = sale.lines.reduce((s, l) => s + l.discount, 0);
 
   return (
-    <Modal title={`Ticket n° ${sale.number}`} onClose={onClose}>
-      {sale.change_given > 0 && (
+    <Modal title={`${kind} n° ${sale.number}`} onClose={onClose}>
+      {sale.change_given > 0 && !duplicate && (
         <div className="mb-4 rounded-xl bg-emerald-600 p-4 text-center text-white print:hidden">
           <div className="text-sm">Monnaie à rendre</div>
           <div className="text-4xl font-bold">{euros(sale.change_given)}</div>
@@ -46,12 +56,16 @@ export function Receipt({
         </div>
 
         <div className="my-2 border-t border-dashed border-zinc-400" />
+        {duplicate && <div className="mb-1 text-center font-bold">*** DUPLICATA ***</div>}
         <div className="flex justify-between">
-          <span>Ticket n° {sale.number}</span>
+          <span>
+            {kind} n° {sale.number}
+          </span>
           <span>{date}</span>
         </div>
         {sale.seller_name && <div>Vendeur : {sale.seller_name}</div>}
         {sale.customer_name && <div>Client : {sale.customer_name}</div>}
+        {sale.refunded_by && <div>Annulé par l&apos;avoir n° {sale.refunded_by.number}</div>}
         <div className="my-2 border-t border-dashed border-zinc-400" />
 
         {sale.lines.map((l) => (
@@ -80,7 +94,7 @@ export function Receipt({
           <span>TOTAL TTC</span>
           <span>{euros(sale.total)}</span>
         </div>
-        {linesDiscount + sale.discount > 0 && (
+        {!sale.refund_of && linesDiscount + sale.discount > 0 && (
           <div className="text-zinc-600">Économie : {euros(linesDiscount + sale.discount)}</div>
         )}
 
@@ -120,13 +134,17 @@ export function Receipt({
         </div>
       </div>
 
-      <div className="mt-6 flex gap-2 print:hidden">
-        <Button variant="secondary" onClick={() => window.print()}>
-          Imprimer
-        </Button>
-        <Button className="flex-1" onClick={onClose}>
-          Nouvelle vente
-        </Button>
+      <div className="mt-6 flex flex-wrap gap-2 print:hidden">
+        {actions ?? (
+          <>
+            <Button variant="secondary" onClick={() => window.print()}>
+              Imprimer
+            </Button>
+            <Button className="flex-1" onClick={onClose}>
+              Nouvelle vente
+            </Button>
+          </>
+        )}
       </div>
     </Modal>
   );

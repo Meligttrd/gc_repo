@@ -71,7 +71,46 @@ export type Sale = {
     total: number;
     total_ht: number;
   }[];
-  payments: { payment_method_id: number; amount: number; name: string }[];
+  payments: { payment_method_id: number; amount: number; name: string; code?: string }[];
+  customer_id?: number | null;
+  refund_of?: number | null;
+  refunded_by?: { id: number; number: number } | null;
+  closure_id?: number | null;
+};
+
+/** Rapport de caisse (X) renvoyé par current_report, ou figé dans une clôture Z. */
+export type Report = {
+  sales_count: number;
+  refunds_count: number;
+  first_sale: number | null;
+  last_sale: number | null;
+  period_start: string | null;
+  period_end: string | null;
+  total: number;
+  total_ht: number;
+  refunds_total: number;
+  discounts_total: number;
+  change_given: number;
+  cash_expected: number;
+  cash_difference?: number;
+  by_vat: { vat_rate: number; ht: number; vat: number; ttc: number }[];
+  by_payment: { id: number; name: string; code: string; amount: number; count: number }[];
+  by_seller: { seller_id: number | null; name: string; count: number; total: number }[];
+  by_category: { name: string; quantity: number; total: number }[];
+};
+
+/** Clôture Z renvoyée par close_register ou lue dans la table closures. */
+export type Closure = {
+  id: number;
+  number: number;
+  created_at: string;
+  sales_count: number;
+  total: number;
+  total_ht: number;
+  cash_counted: number | null;
+  grand_total: number;
+  hash: string;
+  report: Report;
 };
 
 const euroFormat = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
@@ -99,4 +138,23 @@ export function lineTotal(line: CartLine) {
 
 export function customerName(c: Pick<Customer, "first_name" | "last_name">) {
   return [c.first_name, c.last_name].filter(Boolean).join(" ");
+}
+
+export function formatDate(iso: string, withSeconds = false) {
+  return new Date(iso).toLocaleString("fr-FR", {
+    dateStyle: "short",
+    timeStyle: withSeconds ? "medium" : "short",
+  });
+}
+
+/** Clé de stockage du vendeur choisi sur ce poste (sessionStorage). */
+export const SELLER_KEY = "caisse.seller";
+
+/** Vendeur choisi sur l'écran de caisse, s'il y en a un. */
+export function currentSeller(): Seller | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(SELLER_KEY) ?? "null");
+  } catch {
+    return null;
+  }
 }

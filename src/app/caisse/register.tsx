@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
+  SELLER_KEY,
   customerName,
   euros,
   lineTotal,
@@ -30,6 +31,7 @@ import {
   NoteDialog,
 } from "./dialogs";
 import { Button, ErrorText } from "./ui";
+import { AppNav } from "../nav";
 
 type Data = {
   categories: Category[];
@@ -50,8 +52,6 @@ type Dialog =
   | "customer"
   | "note"
   | { edit: string };
-
-const SELLER_KEY = "caisse.seller";
 
 async function loadData(): Promise<Data> {
   const db = createClient();
@@ -266,6 +266,7 @@ export function Register() {
       {/* En-tête */}
       <header className="flex items-center gap-3 bg-zinc-900 px-4 py-2 text-white print:hidden">
         <span className="font-semibold">{data.settings.shop_name || "Caisse GC"}</span>
+        <AppNav />
         <span className="flex-1" />
         <button
           onClick={() => setDialog("seller")}

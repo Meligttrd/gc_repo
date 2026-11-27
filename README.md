@@ -10,8 +10,9 @@ Caisse enregistreuse sur mesure pour GC : application web **Next.js** (TypeScrip
 - [x] **Base de données** : tables, sécurité et fonctions de caisse (`supabase/`)
 - [x] Connexion des utilisateurs (Supabase Auth)
 - [x] Écran de caisse : articles, recherche et code-barres, article libre, quantités, remises, coupon, client, note, choix du vendeur (PIN), paiement multiple avec rendu monnaie, ticket imprimable (80 mm)
-- [ ] Tickets, avoirs, factures
-- [ ] Clôture X / Z
+- [x] Tickets : liste par journée, réimpression (mention DUPLICATA), remboursement par avoir avec choix du mode (mêmes moyens, espèces, carte, chèque, virement)
+- [x] Clôture : rapport X en direct, clôture Z avec comptage du tiroir et écart, historique des Z, impression 80 mm
+- [ ] Factures
 - [ ] Gestion : articles, catégories, clients, coupons, vendeurs, paramètres
 - [ ] Statistiques
 
@@ -61,6 +62,9 @@ const { data: sale, error } = await supabase.rpc("create_sale", {
 2. Choisissez le vendeur (le « Gérant » des données de démo a le PIN **1234**).
 3. Touchez les articles (ou scannez/tapez un code-barres puis Entrée). Touchez une ligne du ticket pour changer la quantité, le prix ou la remise.
 4. **Encaisser** : saisissez le montant, choisissez le mode de paiement (plusieurs modes possibles), puis **Valider la vente**. Le ticket s'affiche avec la monnaie à rendre ; **Imprimer** sort uniquement le ticket.
+
+5. **Tickets** : choisissez la journée, touchez un ticket pour le réimprimer (DUPLICATA) ou le **rembourser** ; un avoir est créé, le ticket d'origine reste inchangé.
+6. **Clôture** : le rapport X affiche les ventes non clôturées ; **Clôturer la caisse (Z)** fige ces tickets (saisissez les espèces comptées pour obtenir l'écart). Les Z précédents restent consultables et imprimables.
 
 Les ventes passent par la fonction `create_sale` : c'est la base qui recalcule les totaux, la TVA et le rendu, et qui refuse un paiement insuffisant.
 
